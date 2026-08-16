@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>traceai - download</title>
+<style>
+  :root{
+    --bg:#020803;
+    --bg2:#04120a;
+    --green:#00ff66;
+    --green-dim:#0a9c46;
+    --green-glow: rgba(0,255,102,0.55);
+    --text:#c9ffe0;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family: 'Courier New', Consolas, monospace;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* matrix-ish background grid */
+  body{
+    background-image:
+      linear-gradient(rgba(0,255,102,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,102,0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-color: var(--bg);
+  }
+
+  #matrix-canvas{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+    opacity:0.35;
+    pointer-events:none;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:860px;
+    margin:0 auto;
+    padding:40px 20px 80px;
+    text-align:center;
+  }
+
+  header{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    margin-bottom:50px;
+  }
+
+  .logo{
+    width:100px;
+    height:100px;
+    filter: drop-shadow(0 0 12px var(--green-glow));
+  }
+
+  .brand{
+    font-size:2.4rem;
+    font-weight:bold;
+    letter-spacing:4px;
+    color:var(--green);
+    text-shadow: 0 0 8px var(--green-glow), 0 0 20px rgba(0,255,102,0.3);
+  }
+
+  .brand span{ color:#fff; }
+
+  .subbrand{
+    font-size:0.85rem;
+    color:var(--green-dim);
+    letter-spacing:2px;
+    border:1px solid var(--green-dim);
+    padding:3px 12px;
+    border-radius:20px;
+  }
+
+  .highlight-box{
+    background: linear-gradient(180deg, rgba(0,255,102,0.08), rgba(0,255,102,0.02));
+    border:1px solid var(--green-dim);
+    border-radius:14px;
+    padding:34px 24px;
+    margin-bottom:36px;
+    box-shadow: 0 0 25px rgba(0,255,102,0.08), inset 0 0 40px rgba(0,255,102,0.04);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .highlight-box::before{
+    content:"";
+    position:absolute;
+    top:-50%; left:-50%;
+    width:200%; height:200%;
+    background: conic-gradient(from 0deg, transparent, rgba(0,255,102,0.06), transparent 30%);
+    animation: spin 6s linear infinite;
+    pointer-events:none;
+  }
+
+  @keyframes spin{
+    to{ transform: rotate(360deg); }
+  }
+
+  .highlight-box h1{
+    position:relative;
+    font-size:2rem;
+    margin:0 0 18px 0;
+    color:#fff;
+    text-shadow:0 0 10px var(--green-glow);
+    letter-spacing:1px;
+  }
+
+  .highlight-box h1::after{
+    content:"_";
+    color:var(--green);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink{
+    50%{ opacity:0; }
+  }
+
+  .highlight-box p{
+    position:relative;
+    font-size:1.05rem;
+    line-height:2;
+    color:var(--text);
+    margin:0;
+    direction:ltr;
+    text-align:center;
+  }
+
+  .highlight-box p b{
+    color:var(--green);
+  }
+
+  .badges{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin:22px 0 40px;
+  }
+  .badge{
+    border:1px solid var(--green-dim);
+    color:var(--green);
+    font-size:0.8rem;
+    padding:6px 14px;
+    border-radius:6px;
+    background:rgba(0,255,102,0.05);
+    letter-spacing:1px;
+  }
+
+  .actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:24px;
+    margin-top:10px;
+  }
+
+  .action-card{
+    background:var(--bg2);
+    border:1px solid var(--green-dim);
+    border-radius:14px;
+    padding:28px 26px;
+    width:250px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    box-shadow:0 0 18px rgba(0,255,102,0.06);
+  }
+
+  .action-card h3{
+    margin:0;
+    color:#fff;
+    letter-spacing:1px;
+    font-size:1rem;
+  }
+
+  .btn{
+    width:100%;
+    padding:14px 10px;
+    font-family:inherit;
+    font-size:1rem;
+    font-weight:bold;
+    letter-spacing:1px;
+    border-radius:8px;
+    border:1px solid var(--green);
+    background:transparent;
+    color:var(--green);
+    cursor:pointer;
+    transition: all 0.25s ease;
+    text-decoration:none;
+    display:inline-block;
+  }
+
+  .btn:hover{
+    background:var(--green);
+    color:#000;
+    box-shadow:0 0 20px var(--green-glow);
+  }
+
+  .btn:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    background:transparent;
+    color:var(--green-dim);
+    border-color:var(--green-dim);
+    box-shadow:none;
+  }
+
+  .vote-count{
+    font-size:1.8rem;
+    color:var(--green);
+    text-shadow:0 0 10px var(--green-glow);
+    font-weight:bold;
+  }
+
+  .vote-count span{
+    font-size:0.75rem;
+    color:var(--text);
+    display:block;
+    letter-spacing:1px;
+    font-weight:normal;
+  }
+
+  footer{
+    margin-top:60px;
+    font-size:0.8rem;
+    color:var(--green-dim);
+    letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div class="wrap">
+
+  <header>
+    <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#00ff66" stroke-width="3"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#00ff66" stroke-width="1" opacity="0.4">
+        <animate attributeName="r" values="30;46;30" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.6;0;0.6" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M50 20 L75 32 V52 C75 68 63 79 50 84 C37 79 25 68 25 52 V32 Z"
+            fill="rgba(0,255,102,0.08)" stroke="#00ff66" stroke-width="2.5"/>
+      <path d="M38 50 L47 59 L64 40" fill="none" stroke="#00ff66" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand">Trace<span>AI</span></div>
+    <div class="subbrand">CYBERSECURITY // WHITEHAT ENGINE</div>
+  </header>
+
+  <div class="highlight-box">
+    <h1>What is TraceAI</h1>
+    <p>
+      <b>TraceAI</b> is a Cybersecurity and Whitehat coding assistant.<br><br>
+      This AI is powered by <b>Groq API</b> and it's <b>free</b> —<br>
+      but if you like the AI, vote for me <b>The 128 Votes Are bug</b>
+    </p>
+  </div>
+
+  <div class="badges">
+    <div class="badge">Powered by Groq</div>
+    <div class="badge">Whitehat Only</div>
+    <div class="badge">100% Free</div>
+  </div>
+
+  <div class="actions">
+
+    <div class="action-card">
+      <h3>SUPPORT THE PROJECT</h3>
+      <button class="btn" id="voteBtn" onclick="castVote()">VOTE</button>
+      <div class="vote-count">
+        <span>TOTAL VOTES</span>
+        <span id="voteNum">0</span>
+      </div>
+    </div>
+
+    <div class="action-card">
+      <h3>GET TraceAI</h3>
+      <a class="btn" id="downloadBtn" href="TraceAI_1.0.rar" download="TraceAI_1.0.rar">DOWNLOAD</a>
+    </div>
+
+  </div>
+
+  <footer>
+    TraceAI // Cybersecurity &amp; Whitehat Codes // build 1.0
+  </footer>
+
+</div>
+
+<script>
+  /* ---------- Matrix rain background ---------- */
+  const canvas = document.getElementById('matrix-canvas');
+  const ctx = canvas.getContext('2d');
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const chars = "01ABCDEFトレースΑΒΓΔアイウエオ$#@%&";
+  const fontSize = 16;
+  let columns, drops;
+  function initDrops(){
+    columns = Math.floor(canvas.width / fontSize);
+    drops = new Array(columns).fill(1);
+  }
+  initDrops();
+  window.addEventListener('resize', initDrops);
+
+  function draw(){
+    ctx.fillStyle = "rgba(2,8,3,0.08)";
+    ctx.fillRect(0,0,canvas.width, canvas.height);
+    ctx.fillStyle = "#00ff66";
+    ctx.font = fontSize + "px monospace";
+    for(let i=0;i<drops.length;i++){
+      const text = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > canvas.height && Math.random() > 0.975){
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 45);
+
+  /* ---------- Vote counter (self-contained, no external API) ----------
+     عدد رای‌ها فقط داخل خود کد/مرورگر ذخیره می‌شه، بدون هیچ سرویس یا API بیرونی.
+     یعنی این سایت کاملاً استاتیک و مستقل می‌مونه (مناسب GitHub Pages)
+     اما چون بک‌اند نداره، عدد فقط توی همون مرورگر کاربر ذخیره و نگه‌داری می‌شه؛
+     یک شمارنده‌ی واقعاً مشترک بین همه‌ی بازدیدکننده‌ها بدون API/بک‌اند ممکن نیست. */
+
+  const VOTE_KEY = "traceai_voted";
+  const COUNT_KEY = "traceai_vote_count";
+  const BASE_VOTES = 0; // عدد شروع نمایش داده‌شده
+
+  function getCount(){
+    const stored = localStorage.getItem(COUNT_KEY);
+    return stored ? parseInt(stored, 10) : BASE_VOTES;
+  }
+
+  function setVoteNum(val){
+    document.getElementById('voteNum').textContent = val;
+  }
+
+  function disableVoteButton(){
+    const btn = document.getElementById('voteBtn');
+    btn.disabled = true;
+    btn.textContent = "✔ VOTED";
+  }
+
+  function castVote(){
+    if(localStorage.getItem(VOTE_KEY)) return;
+    const newCount = getCount() + 1;
+    localStorage.setItem(COUNT_KEY, newCount);
+    localStorage.setItem(VOTE_KEY, "true");
+    setVoteNum(newCount);
+    disableVoteButton();
+  }
+
+  setVoteNum(getCount());
+  if(localStorage.getItem(VOTE_KEY)){
+    disableVoteButton();
+  }
+</script>
+
+</body>
+</html>
